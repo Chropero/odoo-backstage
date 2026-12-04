@@ -1,0 +1,51 @@
+# ====== Consultas de ejemplo (Clase 4) =======
+# Para colorear el txt, pulsa abajo a la drechea donde dice "Plain Text" y selecciona "Python"
+# Entrar: docker compose exec odoo odoo shell -d backstage --db_host=db --db_user=odoo --db_password=odoo
+# Salir: exit() (el shell no guarda cambios salvo env.cr.commit())
+
+# env da acceso a los modelos; cada vez que vaya a hacer consultas en un modelo, debo guardalo en alguna variable.
+# guado el de equipos en una variable (no muestra nada)
+equipos = env['backstage.equipo']
+
+# search: sirve para buscarlos registros que cumplen el dominio; mapped: la lista mostreada por un campo concreto
+equipos.search([('estado', '=', 'disponible')]).mapped('name')  # muestra todos los nombres de los equipos
+# ['Sony FX3', 'DJI Mavic 3']
+
+# search_count: sirve para contar los registros que cumplen el dominio
+equipos.search_count([('categoria', '=', 'camara')])
+# 2
+
+# browse: es el registro con ese id (Odoo ponel el id solo: 1,2,3... al crear cada registro); .name lee su nombre
+equipos.browse(1).name
+# 'Sony FX3'
+
+# guardo el modelo de alquileres en una variable (no muestra nada)
+alquileres = env['backstage.alquiler']
+
+# != significa distinto de: los alquileres que sno son presupuesto (en curso o devueltos)
+# mapped('total') hace la lista de sus totales y sum() los suma: lo facturado
+sum(alquileres.search([('estado', '!=', 'presupuesto')]).mapped('total'))
+# 620.0
+
+# cliente_id.name entra en el cliente del alquiler y mira su nombre (navegar por el Many2one)
+# ilike: contiene, sin distiguir mayusculas (bodas encuentra Bodas Luz de Sur)
+alquileres.search([('cliente_id.name', 'ilike', 'bodas')]).mapped('total')
+# [350.0]
+
+# ====== MIS TRES CONSULTAS =======
+# 1. (que quiero saber, con mis palabras) 
+# Quiero saber que camaras estan disponibles para alquilar:
+equipos.search([('categoria', '=', 'camara'), ('estado', '=', 'disponible')]).mapped('name')
+# ['Sony FX3']
+
+# 2. (que quiero saber, con mis palabras)
+# quiero saber cuantos alquileres no estan en estado de presupuesto
+alquileres.search_count([('estado', '!=', 'presupuesto')])
+# 3
+
+# 3. (que quiero saber, con mis palabras)
+# quiero saber el importe de los alquileres de los clientes que el nombre contenga la palabra "bodas"
+alquileres.search([('cliente_id.name', 'ilike', 'bodas')]).mapped('total')
+# [350.0]
+
+
