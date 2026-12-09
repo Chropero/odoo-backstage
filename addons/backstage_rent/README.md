@@ -50,3 +50,81 @@ La licencia LGPL-3 que hemos indicado en el archivo __manifest__.py permite util
 | Issue | Problema | Causa | Solución |
 |---|---|---|---|
 | *[#1](enlace a la issue)* | | | |
+
+
+## Apartado 1 · Mi módulo `backstage_rent`
+
+
+### 1. Modelos y campos
+
+#### `backstage.equipo`
+
+| Campo | Tipo | Para qué sirve |
+|---|---|---|
+| `name` | `Char` | Guarda el nombre del equipo. |
+| `categoria` | `Selection` | Permite elegir la categoría del equipo. |
+| `precio_dia` | `Float` | Guarda el precio del alquiler por día. |
+| `estado` | `Selection` | Indica si el equipo está disponible, alquilado o en reparación. |
+| `fecha_compra` | `Date` | Guarda la fecha en que se compró el equipo. |
+| `notas` | `Text` | Permite añadir información sobre el equipo. |
+| `active` | `Boolean` | Indica si el equipo está activo. |
+| `imagen` | `Image` | Guarda una foto del equipo. |
+| `alquiler_ids` | `One2many` | Muestra los alquileres relacionados con ese equipo. |
+| *(los demás campos que tengas)* | | |
+
+#### `backstage.alquiler`
+
+| Campo | Tipo | Para qué sirve |
+|---|---|---|
+| `equipo_id` | `Many2one` | Indica qué equipo se alquila. |
+| `cliente_id` | `Many2one` | Indica quién alquila el equipo. |
+| `fecha_inicio` | `Date` | Guarda el primer día del alquiler. |
+| `fecha_fin` | `Date` | Guarda el último día del alquiler. |
+| `estado` | `Selection` | Indica si el alquiler está en presupuesto, en curso o devuelto. |
+| `precio_dia` | `Float` | Muestra el precio diario del equipo seleccionado. |
+| `dias` | `Integer` | Guarda el número de días del alquiler. |
+| `total` | `Float` | Guarda el importe total del alquiler. |
+
+### 2. Cómo se calcula el total
+
+*El método `_compute_total` calcula cuántos días dura el alquiler, contando desde la fecha de inicio hasta la fecha de fin. Después multiplica los días por el precio diario del equipo. `@api.depends` hace que Odoo vuelva a calcular los valores cuando cambian las fechas o el precio del equipo.*
+
+```python
+# pega aquí tu método _compute_total
+@api.depends('fecha_inicio', 'fecha_fin', 'equipo_id.precio_dia')
+def _compute_total(self):
+    for alquiler in self:
+        if alquiler.fecha_inicio and alquiler.fecha_fin:
+            alquiler.dias = (alquiler.fecha_fin - alquiler.fecha_inicio).days + 1
+        else:
+            alquiler.dias = 0
+        alquiler.total = alquiler.dias * alquiler.equipo_id.precio_dia
+```
+
+### 3. Consultas con `odoo shell`
+
+```python
+# ====== MIS TRES CONSULTAS =======
+# 1. (que quiero saber, con mis palabras) 
+# Quiero saber que camaras estan disponibles para alquilar:
+equipos.search([('categoria', '=', 'camara'), ('estado', '=', 'disponible')]).mapped('name')
+# ['Sony FX3']
+
+# 2. (que quiero saber, con mis palabras)
+# quiero saber cuantos alquileres no estan en estado de presupuesto
+alquileres.search_count([('estado', '!=', 'presupuesto')])
+# 3
+
+# 3. (que quiero saber, con mis palabras)
+# quiero saber el importe de los alquileres de los clientes que el nombre contenga la palabra "bodas"
+alquileres.search([('cliente_id.name', 'ilike', 'bodas')]).mapped('total')
+# [350.0]
+```
+
+### 4. Capturas
+
+![Catálogo de equipos](docs/catalogo.png)
+
+
+![Formulario de un alquiler con su total](docs/alquiler.png)
+
