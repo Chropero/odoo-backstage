@@ -19,7 +19,7 @@ class Alquiler(models.Model):
 
      # ---- Clase 4: cálculos ----
     precio_dia = fields.Float(related='equipo_id.precio_dia', string='Precio por día') 
-    # related: es un campo relacionado. Muestra en el alquiler el precio del equipoi, entramndo por el many2one equipo_id.
+    # related: es un campo relacionado. Muestra en el alquiler el precio del equipo, entrando por el many2one equipo_id.
     # asi si cambio el precio del equipo, se actualiza automaticamente en el alquiler.
     dias = fields.Integer(string='Días', compute='_compute_total', store=True)
     # compute: indica que es un campo calculado, su valor no lo indica nadie a mano, se calcula con un metodo.

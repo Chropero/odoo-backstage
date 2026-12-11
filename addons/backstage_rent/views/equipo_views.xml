@@ -93,6 +93,8 @@
         <field name="name">Equipos</field>
         <field name="res_model">backstage.equipo</field>
         <field name="view_mode">kanban,list,form</field> <!-- # que vistas tiene y en que orden. Kanban se abre por defecto. -->
+        <field name="context">{'search_default_disponibles': 1}</field>
+
     </record>
         <menuitem id="menu_backstage_root" name="BackStage Rent" web_icon="backstage_rent,static/description/icon.png"/>
         <menuitem id="menu_backstage_equipos" name="Equipos" parent="menu_backstage_root" action="action_backstage_equipo"/>
