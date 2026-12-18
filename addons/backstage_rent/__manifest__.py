@@ -9,6 +9,7 @@
     'data': [
         'security/ir.model.access.csv',
         'views/equipo_views.xml',
+        'report/contrato_report.xml',
         'views/alquiler_views.xml',
         'views/busqueda_views.xml',
         'views/contacto_views.xml',
